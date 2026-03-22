@@ -71,6 +71,7 @@ bool Adafruit_AW9523::begin(uint8_t addr, TwoWire *wire) {
   configureDirection(0x0); // all inputs!
   openDrainPort0(false);   // push pull default
   interruptEnableGPIO(0);  // no interrupt
+  configureLEDCurrent(AW9523_IMAX_9MA); // lowest current for LED safety
 
   return true;
 }
@@ -294,25 +295,17 @@ bool Adafruit_AW9523::openDrainPort0(bool od) {
 }
 
 /*!
- * From the data sheet: 256 step dimming range select
- * 00：0~IMAX
- * 01：0~(IMAX×3/4)
- * 10：0~(IMAX×2/4)
- * 11：0~(IMAX×1/4)
- *
- *    @brief  Sets reduction of LED current from 1/4 Imax to Imax (0 = Imax,
- * 1 = 3/4 Imax, 2 = 1/2 Imax, 3 = 1/4 Imax). Imax = 37 mA
- *    @param  quarters_to_reduce: 0-3, how much to reduce the LED current
- *    @return true if I2C write command was acknowledged
- *
+ *    @brief  Sets the maximum current output on any single channel (for all
+ *            channels at once).
+ *    @param  imax One of the AW9523_IMAX_* values. Default: AW9523_IMAX_9MA.
+ *    @return True if I2C write command was acknowledged
  */
-bool Adafruit_AW9523::configureLEDCurrent(uint8_t quarters_to_reduce) {
-
+bool Adafruit_AW9523::configureLEDCurrent(uint8_t imax) {
   Adafruit_I2CRegister gcrreg =
       Adafruit_I2CRegister(i2c_dev, AW9523_REG_GCR, 1);
 
   Adafruit_I2CRegisterBits ISEL =
       Adafruit_I2CRegisterBits(&gcrreg, 2, 0); // # bits, bit_shift
 
-  return ISEL.write(quarters_to_reduce);
+  return ISEL.write(imax);
 }

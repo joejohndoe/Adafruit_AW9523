@@ -34,6 +34,11 @@
 #define AW9523_REG_GCR 0x11        ///< Register for general configuration
 #define AW9523_REG_LEDMODE 0x12    ///< Register for configuring const current
 
+#define AW9523_IMAX_37MA 0 ///< Full IMAX: 37 mA
+#define AW9523_IMAX_27MA 1 ///< 3/4 IMAX: ~27.75 mA
+#define AW9523_IMAX_18MA 2 ///< 1/2 IMAX: ~18.5 mA
+#define AW9523_IMAX_9MA 3  ///< 1/4 IMAX: ~9.25 mA
+
 /*!
  *    @brief  Class that stores state and functions for interacting with
  *            the AW9523 I2C GPIO expander
@@ -53,7 +58,7 @@ public:
   bool configureDirection(uint16_t pins);
   bool configureLEDMode(uint16_t pins);
   bool interruptEnableGPIO(uint16_t pins);
-  bool configureLEDCurrent(uint8_t quarters_to_reduce);
+  bool configureLEDCurrent(uint8_t imax);
 
   // Individual pin control
   void pinMode(uint8_t pin, uint8_t mode);
